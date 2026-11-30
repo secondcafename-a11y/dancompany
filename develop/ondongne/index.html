@@ -5,6 +5,16 @@
 <title>온동네 — 사지 않고, 나눕니다</title>
 <meta name="description" content="가격표 없는 이웃 나눔 앱 온동네. 사진 한 장이면 AI가 글까지, PIN으로 안심 완료. 월 3회 나누면 계속 무료.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dancompany.co.kr/develop/ondongne/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="온동네">
+<meta property="og:title" content="온동네 — 사지 않고, 나눕니다">
+<meta property="og:description" content="가격표 없는 이웃 나눔 앱. 사진 한 장이면 AI가 글까지, PIN으로 안심 완료.">
+<meta property="og:url" content="https://dancompany.co.kr/develop/ondongne/">
+<meta property="og:image" content="https://dancompany.co.kr/develop/ondongne/assets/screen-home-sm.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- TODO: 당근 비즈니스 전환 추적 스크립트 -->
+<!-- TODO: GA4 gtag 스크립트 -->
 <script src="/develop/ondongne/support.js"></script>
 </head>
 <body>
@@ -286,6 +296,11 @@ textarea.input { min-height: 90px; resize: vertical; }
   details > summary { list-style: none; cursor: pointer; }
   details > summary::-webkit-details-marker { display: none; }
   details[open] .om-plus { transform: rotate(45deg); }
+  header a[href="#top"] span { white-space: nowrap; }
+  @media (max-width: 760px) {
+    header nav { display: none !important; }
+    header a[href="#download"] { margin-left: auto; }
+  }
 </style>
 </helmet>
 
@@ -613,20 +628,20 @@ textarea.input { min-height: 90px; resize: vertical; }
           <p style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--color-accent-700);">이웃 후기</p>
           <h2 style="margin-top: 18px; font-size: clamp(28px, 4.4vw, 46px); line-height: 1.14; font-weight: 900;">나눔을 마친 이웃들의 이야기</h2>
         </div>
-        <span class="tag tag-outline" style="font-size: 11px;">실제 후기를 넣을 자리</span>
+        
       </div>
       <div style="margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px;">
         <div style="border: 2px dashed var(--color-neutral-400); background: var(--color-bg); padding: 26px 24px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;">
           <p style="font-size: 16px; line-height: 1.7; color: var(--color-neutral-600);">폐기물 딱지 샀었는데 아주 잘 사용하겠다고 이웃님이 가져가주셨어요. 저는 폐기물비용 아껴서 좋고 이웃님은 필요했다고 너무 기분좋아서 좋고요.</p>
-          <p style="font-size: 13px; font-weight: 700; color: var(--color-neutral-500);">뚜뚜· 다산1동 · 나눔 횟수 3</p>
+          <p style="font-size: 13px; font-weight: 700; color: var(--color-neutral-500);">뚜뚜 · 다산1동 · 나눔 3회</p>
         </div>
         <div style="border: 2px dashed var(--color-neutral-400); background: var(--color-bg); padding: 26px 24px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;">
-          <p style="font-size: 16px; line-height: 1.7; color: var(--color-neutral-600);">집에 쌓여만 가는 옷들을 이번 기회에 정리했어요.&nbsp;<br>깨끗한 옷들인데 스타일이 안맞거나 버리기 아까운 것을을 나눔하니 금방 다 나눴어요.</p>
-          <p style="font-size: 13px; font-weight: 700; color: var(--color-neutral-500);">빵순이 · 충현동 · 나눔 10횟수</p>
+          <p style="font-size: 16px; line-height: 1.7; color: var(--color-neutral-600);">집에 쌓여만 가는 옷들을 이번 기회에 정리했어요.&nbsp;<br>깨끗한 옷들인데 스타일이 안맞거나 버리기 아까운 것들을 나눔하니 금방 다 나눴어요.</p>
+          <p style="font-size: 13px; font-weight: 700; color: var(--color-neutral-500);">빵순이 · 충현동 · 나눔 10회</p>
         </div>
         <div style="border: 2px dashed var(--color-neutral-400); background: var(--color-bg); padding: 26px 24px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;">
           <p style="font-size: 16px; line-height: 1.7; color: var(--color-neutral-600);">허수나눔 없고 실제 나눔이 되게 PIN번호가 기발한데요. 핀번호 바로 전달해주고 바로 승인해주고 나눔 스티커 한개 바로 받고요.</p>
-          <p style="font-size: 13px; font-weight: 700; color: var(--color-neutral-500);">곰치곰치· 다산 1동 · 나눔 2횟수</p>
+          <p style="font-size: 13px; font-weight: 700; color: var(--color-neutral-500);">곰치곰치 · 다산1동 · 나눔 2회</p>
         </div>
       </div>
     </div>
@@ -641,7 +656,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <div style="display: grid; gap: 2px; background: var(--color-divider);">
         <div style="background: var(--color-bg); padding: 22px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline;">
           <h3 style="font-size: 20px; font-weight: 800; min-width: 120px;">한국</h3>
-          <p style="flex: 1; min-width: 200px; font-size: 15px; line-height: 1.65; color: var(--color-neutral-800);">서울·수도권을 중심으로 동 단위 나눔이 운영되고 있어요. 이웃 반경은 인구밀도에 맞춰 자동 조정됩니다.</p>
+          <p style="flex: 1; min-width: 200px; font-size: 15px; line-height: 1.65; color: var(--color-neutral-800);">다산1동에서 시작해 수도권으로 동네를 넓혀 가고 있어요. 이웃 반경은 인구밀도에 맞춰 자동 조정됩니다.</p>
         </div>
         <div style="background: var(--color-bg); padding: 22px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline;">
           <h3 style="font-size: 20px; font-weight: 800; min-width: 120px;">일본</h3>
@@ -739,6 +754,35 @@ class Component extends DCLogic {
     };
   }
 }
+</script>
+<script>
+(function () {
+  var APPLE_PT = ""; /* TODO: App Store Connect 캠페인 링크의 pt 값 */
+  function apply() {
+    var q = new URLSearchParams(location.search);
+    var src = q.get("utm_source"), med = q.get("utm_medium") || "landing", camp = q.get("utm_campaign") || "default";
+    if (!src) return;
+    document.querySelectorAll('a[href*="play.google.com"]').forEach(function (a) {
+      var u = new URL(a.href); u.searchParams.delete("pcampaignid");
+      u.searchParams.set("referrer", "utm_source=" + src + "&utm_medium=" + med + "&utm_campaign=" + camp);
+      a.href = u.toString();
+    });
+    if (APPLE_PT) {
+      document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function (a) {
+        var u = new URL(a.href); u.searchParams.set("pt", APPLE_PT);
+        u.searchParams.set("ct", (src + "_" + camp).slice(0, 100)); u.searchParams.set("mt", "8");
+        a.href = u.toString();
+      });
+    }
+    if (src === "daangn") {
+      document.querySelectorAll("h2").forEach(function (h) {
+        if (h.textContent.indexOf("무엇이 다른가요") > -1) { var s = h.closest("section"); if (s) s.style.display = "none"; }
+      });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(apply, 300); });
+  else setTimeout(apply, 300);
+})();
 </script>
 </body>
 </html>
