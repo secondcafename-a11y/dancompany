@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온동네 — 사지 않고, 나눕니다</title>
+<meta name="description" content="가격표 없는 이웃 나눔 앱 온동네. 사진 한 장이면 AI가 글까지, PIN으로 안심 완료. 월 3회 나누면 계속 무료.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dancompany.co.kr/develop/ondongne/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="온동네">
+<meta property="og:title" content="온동네 — 사지 않고, 나눕니다">
+<meta property="og:description" content="가격표 없는 이웃 나눔 앱. 사진 한 장이면 AI가 글까지, PIN으로 안심 완료.">
+<meta property="og:url" content="https://dancompany.co.kr/develop/ondongne/">
+<meta property="og:image" content="https://dancompany.co.kr/develop/ondongne/assets/screen-home-sm.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://dancompany.co.kr/develop/ondongne/assets/footer-logo.png">
+<!-- TODO: 당근 비즈니스 전환 추적 스크립트 -->
+<!-- TODO: GA4 gtag 스크립트 -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ink: #191f28;
+    --ink-2: #4e5968;
+    --ink-3: #8b95a1;
+    --ink-4: #d1d6db;
+    --line: #e5e8eb;
+    --bg: #ffffff;
+    --bg-2: #f9fafb;
+    --bg-3: #f2f4f6;
+    --accent: #f2602f;
+    --accent-soft: #fff1ea;
+    --radius-xl: 32px;
+    --radius-lg: 24px;
+    --assets: "https://dancompany.co.kr/develop/ondongne/assets/";
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+    color: var(--ink); background: var(--bg);
+    -webkit-font-smoothing: antialiased; word-break: keep-all; letter-spacing: -0.01em;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── header ── */
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.86); backdrop-filter: saturate(180%) blur(14px); }
+  .hdr .wrap { height: 64px; display: flex; align-items: center; gap: 32px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: -0.03em; white-space: nowrap; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .nav { display: flex; gap: 28px; margin: 0 auto; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  .nav a:hover { color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--bg-3); font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .pill:hover { background: var(--line); }
+
+  /* ── side progress (desktop) ── */
+  .rail { position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 10px; }
+  .rail a { display: flex; align-items: center; gap: 12px; height: 8px; }
+  .rail i { display: block; width: 18px; height: 2px; background: var(--ink-4); transition: width .3s, background .3s; }
+  .rail span { font-size: 13px; font-weight: 600; color: var(--ink); opacity: 0; transform: translateX(-4px); transition: .3s; white-space: nowrap; }
+  .rail a.on i { width: 40px; background: var(--ink); }
+  .rail a.on span, .rail a:hover span { opacity: 1; transform: none; }
+
+  /* ── type ── */
+  .eyebrow { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .h-hero { font-size: clamp(44px, 7.2vw, 84px); line-height: 1.16; font-weight: 800; letter-spacing: -0.045em; }
+  .h-sec { font-size: clamp(34px, 5vw, 56px); line-height: 1.22; font-weight: 800; letter-spacing: -0.04em; }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.65; color: var(--ink-2); }
+  .center { text-align: center; }
+  section { scroll-margin-top: 64px; }
+  .sec { padding: clamp(100px, 14vw, 180px) 0; }
+  .gray { background: var(--bg-2); }
+
+  /* ── store buttons ── */
+  .stores { display: flex; flex-wrap: wrap; gap: 10px; }
+  .store { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px; border-radius: 16px; font-size: 16px; font-weight: 700; transition: transform .15s, background .2s; }
+  .store svg { width: 20px; height: 20px; }
+  .store.dark { background: var(--ink); color: #fff; }
+  .store.dark:hover { background: #333d4b; }
+  .store.light { background: var(--bg-3); color: var(--ink); }
+  .store.light:hover { background: var(--line); }
+  .store:active { transform: scale(.97); }
+  .note { margin-top: 16px; font-size: 14px; color: var(--ink-3); }
+
+  /* ── phone ── */
+  .phone { position: relative; width: 300px; aspect-ratio: 9 / 19.2; padding: 10px; border-radius: 48px;
+    background: linear-gradient(145deg, #d9dde3, #9aa3ae 40%, #e9ecef 60%, #8c95a0);
+    box-shadow: 0 40px 80px -20px rgba(25,31,40,.35), 0 8px 24px rgba(25,31,40,.12); }
+  .phone::before { content: ""; position: absolute; inset: 6px; border-radius: 43px; background: #0b0d10; }
+  .screen { position: relative; height: 100%; border-radius: 38px; overflow: hidden; background: #fff; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+  /* ── hero ── */
+  .hero { position: relative; overflow: hidden; }
+  .hero .wrap { min-height: calc(100vh - 64px); display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; padding-top: 40px; padding-bottom: 60px; }
+  .hero .lead { margin-top: 28px; max-width: 26em; }
+  .hero .stores { margin-top: 40px; }
+  .hero-art { position: relative; display: flex; justify-content: center; }
+  .hero-art::before { content: ""; position: absolute; width: 140%; height: 90%; bottom: -10%; left: -20%;
+    background: radial-gradient(closest-side, rgba(242,96,47,.12), transparent 70%); filter: blur(10px); }
+  .hero-art .phone { transform: perspective(1400px) rotateY(-16deg) rotateX(6deg) rotateZ(6deg); animation: float 7s ease-in-out infinite; }
+  .pin-chip { position: absolute; left: 4%; bottom: 14%; background: #fff; border-radius: 20px; padding: 16px 18px;
+    box-shadow: 0 20px 40px -12px rgba(25,31,40,.25); display: flex; align-items: center; gap: 12px; animation: float 7s ease-in-out infinite reverse; }
+  .pin-chip b { font-size: 13px; color: var(--ink-3); font-weight: 600; display: block; }
+  .pin-chip strong { font-size: 22px; letter-spacing: .25em; font-weight: 800; }
+  .pin-chip .ok { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; }
+  @keyframes float { 50% { translate: 0 -12px; } }
+
+  /* ── story (sticky feature list) ── */
+  .story { position: relative; height: 380vh; }
+  .story-in { position: sticky; top: 64px; height: calc(100vh - 64px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; }
+  .story h2 { margin-bottom: 48px; }
+  .feat { border-top: 1px solid var(--line); padding: 26px 0; cursor: pointer; }
+  .feat:last-child { border-bottom: 1px solid var(--line); }
+  .feat h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.03em; color: var(--ink-4); transition: color .35s; }
+  .feat p { max-height: 0; overflow: hidden; opacity: 0; margin-top: 0; font-size: 17px; line-height: 1.65; color: var(--ink-2); transition: max-height .45s ease, opacity .35s, margin-top .35s; }
+  .feat.on h3 { color: var(--ink); }
+  .feat.on p { max-height: 120px; opacity: 1; margin-top: 12px; }
+  .story-art { display: flex; justify-content: center; }
+  .stack { position: relative; }
+  .stack .screen img { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease, transform .6s ease; transform: scale(1.03); }
+  .stack .screen img.on { opacity: 1; transform: none; }
+  .stack .pin-card { position: absolute; left: -48px; right: 24px; bottom: 18%; background: #fff; border-radius: 22px; padding: 18px 20px;
+    box-shadow: 0 24px 48px -14px rgba(25,31,40,.3); opacity: 0; transform: translateY(16px); transition: .45s ease; }
+  .stack .pin-card.on { opacity: 1; transform: none; }
+  .pin-card small { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .pin-card .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .pin-card .d { width: 38px; height: 46px; border-radius: 12px; background: var(--bg-3); display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+  .pin-card .d.hl { background: var(--accent); color: #fff; }
+  .pin-card .done { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+  /* ── things ── */
+  .things { margin-top: 72px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .thing { border-radius: var(--radius-xl); background: var(--bg-3); aspect-ratio: 1 / 1.1; display: flex; flex-direction: column; justify-content: space-between; padding: 24px; }
+  .thing .emo { font-size: clamp(56px, 7vw, 84px); line-height: 1; text-align: center; margin-top: 18%; filter: drop-shadow(0 12px 16px rgba(25,31,40,.15)); }
+  .thing b { font-size: 17px; font-weight: 700; }
+  .thing span { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-3); }
+
+  /* ── steps (cards) ── */
+  .steps { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .step { background: #fff; border-radius: var(--radius-xl); padding: 14px 14px 28px; }
+  .step .vis { border-radius: 24px; aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 18px; }
+  .step:nth-child(1) .vis { background: #fff1ea; }
+  .step:nth-child(2) .vis { background: #eef3ff; }
+  .step:nth-child(3) .vis { background: #eefaf3; }
+  .step:nth-child(4) .vis { background: #f6f0ff; }
+  .mini { width: 100%; background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 10px 24px -10px rgba(25,31,40,.18); font-size: 13px; }
+  .mini .t { font-weight: 700; font-size: 14px; }
+  .mini .s { color: var(--ink-3); margin-top: 4px; }
+  .mini .btn { margin-top: 12px; background: var(--ink); color: #fff; border-radius: 10px; padding: 9px; text-align: center; font-weight: 700; }
+  .mini .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mini .tags i { font-style: normal; background: var(--bg-3); border-radius: 999px; padding: 5px 9px; font-weight: 600; }
+  .step .cap { padding: 22px 10px 0; }
+  .step .cap span { font-size: 15px; color: var(--ink-3); }
+  .step .cap b { display: block; margin-top: 6px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+
+  /* ── trust (history-like list) ── */
+  .trust { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: start; }
+  .trust .left { position: sticky; top: 120px; }
+  .trust .left .lead { margin-top: 24px; }
+  .tlist { display: flex; flex-direction: column; gap: 44px; }
+  .titem .k { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .titem h3 { margin-top: 10px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.03em; }
+  .titem p { margin-top: 8px; font-size: 17px; line-height: 1.65; color: var(--ink-3); }
+
+  /* ── membership ── */
+  .plans { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .plan { border-radius: var(--radius-xl); background: #fff; padding: 36px 32px; }
+  .plan.main { background: var(--ink); color: #fff; }
+  .plan .n { font-size: 15px; font-weight: 700; color: var(--ink-3); }
+  .plan.main .n { color: #ffb89a; }
+  .plan h3 { margin-top: 48px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+  .plan p { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+  .plan.main p { color: #c5ccd3; }
+
+  /* ── reviews ── */
+  .reviews { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .review { background: #fff; border-radius: var(--radius-xl); padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 260px; }
+  .review p { font-size: 18px; line-height: 1.7; font-weight: 500; }
+  .review .who { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-3); }
+  .review .av { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; font-size: 18px; }
+  .review .who b { color: var(--ink); font-weight: 700; }
+
+  /* ── faq ── */
+  .faq { max-width: 820px; margin: 56px auto 0; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 26px 4px; font-size: 19px; font-weight: 700; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); transition: transform .25s; flex: none; margin-top: -4px; }
+  .faq details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .faq details p { padding: 0 4px 28px; font-size: 16px; line-height: 1.75; color: var(--ink-2); }
+
+  /* ── cta & footer ── */
+  .cta .stores { justify-content: center; margin-top: 44px; }
+  .ftr { background: var(--bg-3); padding: 56px 0 64px; font-size: 14px; color: var(--ink-3); }
+  .ftr .wrap { display: flex; flex-wrap: wrap; gap: 32px 64px; }
+  .ftr .brand { color: var(--ink); }
+  .ftr .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  .ftr h4 { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+  .ftr a:hover { color: var(--ink); }
+  .ftr .col { display: flex; flex-direction: column; gap: 8px; }
+  .ftr .grow { flex: 1; min-width: 220px; }
+
+  /* ── reveal ── */
+  .rv { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1; transform: none; transition: none; }
+    .hero-art .phone, .pin-chip { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* ── responsive ── */
+  @media (max-width: 1240px) { .rail { display: none; } }
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .hdr .pill { margin-left: auto; }
+    .hero .wrap { grid-template-columns: 1fr; min-height: auto; padding-top: 48px; gap: 64px; }
+    .hero-art .phone { width: 250px; }
+    .story { height: auto; }
+    .story-in { position: static; height: auto; grid-template-columns: 1fr; }
+    .story-art { display: none; }
+    .feat h3 { color: var(--ink); }
+    .feat p { max-height: none; opacity: 1; margin-top: 12px; }
+    .feat .m-shot { display: block !important; margin-top: 20px; width: 220px; }
+    .things { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .thing { padding: 18px; border-radius: 24px; }
+    .thing b { font-size: 15px; }
+    .steps { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -24px; margin-right: -24px; padding: 0 24px 8px; }
+    .step { flex: 0 0 78%; scroll-snap-align: start; }
+    .trust { grid-template-columns: 1fr; gap: 48px; }
+    .trust .left { position: static; }
+    .plans, .reviews { grid-template-columns: 1fr; }
+    .plan h3 { margin-top: 28px; }
+  }
+  .m-shot { display: none; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 40px -16px rgba(25,31,40,.3); }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <a href="#top" class="brand"><img src="https://dancompany.co.kr/develop/ondongne/assets/footer-logo.png" alt="">온동네</a>
+    <nav class="nav">
+      <a href="#features">서비스</a>
+      <a href="#how">이용 방법</a>
+      <a href="#trust">안심 장치</a>
+      <a href="#free">멤버십</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#download" class="pill">앱 다운로드</a>
+  </div>
+</header>
+
+<nav class="rail" aria-label="섹션 이동">
+  <a href="#top"><i></i><span>처음</span></a>
+  <a href="#features"><i></i><span>서비스</span></a>
+  <a href="#things"><i></i><span>자원순환</span></a>
+  <a href="#how"><i></i><span>이용 방법</span></a>
+  <a href="#trust"><i></i><span>안심 장치</span></a>
+  <a href="#free"><i></i><span>멤버십</span></a>
+  <a href="#reviews"><i></i><span>후기</span></a>
+  <a href="#faq"><i></i><span>FAQ</span></a>
+</nav>
+
+<!-- 1. HERO -->
+<section id="top" class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv">가격 없는 이웃 나눔</p>
+      <h1 class="h-hero rv" style="margin-top:20px">사지 않고,<br>나눕니다</h1>
+      <p class="lead rv">안 쓰는 물건이 누군가에겐 딱 필요한 물건. 흥정도 가격표도 없이, 사진만 올리면 AI가 글까지 써 드려요.</p>
+      <div id="download" class="stores rv">
+        <a class="store dark" href="https://apps.apple.com/kr/app/%EC%98%A8%EB%8F%99%EB%84%A4-%EB%82%98%EB%88%94/id6791496536">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+          App Store
+        </a>
+        <a class="store light" href="https://play.google.com/store/apps/details?id=com.dancompany.ondongne&amp;pcampaignid=web_share">
+          <svg viewBox="0 0 24 24"><path fill="#34a853" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#fbbc04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1.1.6 1.1 1.8 0 2.4z"/><path fill="#ea4335" d="M13.4 12 3.6 21.7c.3.2.8.2 1.3-.1l11.9-6.2z"/><path fill="#4285f4" d="M13.4 12 16.8 8.6 4.9 2.4c-.5-.3-1-.3-1.3-.1z"/></svg>
+          Google Play
+        </a>
+      </div>
+      <p class="note rv">가입 후 첫 달 무료 · 한 달 3번 나누면 다음 달도 무료</p>
+    </div>
+    <div class="hero-art rv">
+      <div class="phone"><div class="screen"><img src="https://dancompany.co.kr/develop/ondongne/assets/screen-home-sm.jpg" alt="온동네 홈 — 동네 나눔 게시글 목록"></div></div>
+      <div class="pin-chip"><div class="ok">✓</div><div><b>약속 확정 · PIN</b><strong>4881</strong></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. STORY (sticky) -->
+<section id="features" class="story">
+  <div class="wrap story-in">
+    <div>
+      <h2 class="h-sec">나눔하는 일은<br>한껏 단순하게</h2>
+      <div class="feats">
+        <div class="feat on" data-i="0">
+          <h3>가격 칸이 없어요</h3>
+          <p>모든 게시글이 무료 나눔이에요. 흥정도 네고도 없어서 채팅이 편해져요.</p>
+          <div class="m-shot"><img src="https://dancompany.co.kr/develop/ondongne/assets/screen-home-sm.jpg" alt=""></div>
+        </div>
+        <div class="feat" data-i="1">
+          <h3>사진 한 장이면 AI가 글을</h3>
+          <p>사진만 올리면 상태와 나눔 방법을 자연스러운 문장으로 완성해요. 등록까지 1분.</p>
+          <div class="m-shot"><img src="https://dancompany.co.kr/develop/ondongne/assets/screen-post-sm.jpg" alt=""></div>
+        </div>
+        <div class="feat" data-i="2">
+          <h3>PIN으로 확실하게 완료</h3>
+          <p>받는 분에게만 발급되는 4자리 번호로 완료를 확인해요. "받았다, 안 받았다" 다툴 일이 없어요.</p>
+        </div>
+        <div class="feat" data-i="3">
+          <h3>나눌수록 무료</h3>
+          <p>한 달에 3번 나누면 다음 달 이용료가 자동으로 면제돼요.</p>
+          <div class="m-shot"><img src="https://dancompany.co.kr/develop/ondongne/assets/screen-profile-sm.jpg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-art">
+      <div class="stack">
+        <div class="phone"><div class="screen">
+          <img class="on" data-i="0" src="https://dancompany.co.kr/develop/ondongne/assets/screen-home-sm.jpg" alt="홈 — 전부 나눔 게시글">
+          <img data-i="1" src="https://dancompany.co.kr/develop/ondongne/assets/screen-post-sm.jpg" alt="게시글 — 가격 칸 없는 나눔 글">
+          <img data-i="2" src="https://dancompany.co.kr/develop/ondongne/assets/screen-post-sm.jpg" alt="">
+          <img data-i="3" src="https://dancompany.co.kr/develop/ondongne/assets/screen-profile-sm.jpg" alt="나눔 챌린지 — 월 3회 나눔 스탬프">
+        </div></div>
+        <div class="pin-card" data-i="2">
+          <small>✓ 약속이 확정됐어요</small>
+          <div class="row"><span class="d">4</span><span class="d">8</span><span class="d">8</span><span class="d hl">1</span><span class="done">나눔완료</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. THINGS -->
+<section id="things" class="sec gray">
+  <div class="wrap center">
+    <p class="eyebrow rv">자원순환</p>
+    <h2 class="h-sec rv" style="margin-top:16px">버리려던 물건이<br>이웃의 일상이 돼요</h2>
+    <p class="lead rv" style="margin:24px auto 0;max-width:30em">대형 폐기물 스티커를 붙이기 전에, 걸어갈 거리의 이웃에게 한 번 더 쓰일 기회를 만들어요.</p>
+    <div class="things">
+      <div class="thing rv"><div class="emo">🪑</div><div><b>아이가 졸업한 책상</b><span>다산1동</span></div></div>
+      <div class="thing rv"><div class="emo">🧥</div><div><b>작아진 겨울 패딩</b><span>충현동</span></div></div>
+      <div class="thing rv"><div class="emo">⛳</div><div><b>안 쓰는 골프장갑</b><span>연남동</span></div></div>
+      <div class="thing rv"><div class="emo">🧸</div><div><b>깨끗한 아기 장난감</b><span>다산1동</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. HOW -->
+<section id="how" class="sec gray" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="h-sec rv">등록부터 완료까지,<br>네 단계면 충분해요</h2>
+    <div class="steps">
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">📷 사진 3장</div><div class="s">카테고리 · 생활용품</div><div class="btn">✨ AI로 작성</div></div></div>
+        <div class="cap"><span>1단계</span><b>사진 찍고 등록</b></div>
+      </div>
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">신청한 이웃 3명</div><div class="s">한 분을 골라 예약을 확정해요</div><div class="btn">예약 확정</div></div></div>
+        <div class="cap"><span>2단계</span><b>채팅으로 신청</b></div>
+      </div>
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">토 오후 3시 · 101동 앞</div><div class="s">받는 분 PIN 발급됨</div><div class="btn">캘린더에 추가</div></div></div>
+        <div class="cap"><span>3단계</span><b>약속 카드 확정</b></div>
+      </div>
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">PIN 확인 완료 🎉</div><div class="tags"><i>친절해요</i><i>시간을 잘 지켜요</i></div></div></div>
+        <div class="cap"><span>4단계</span><b>PIN 확인 & 태그 리뷰</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TRUST -->
+<section id="trust" class="sec">
+  <div class="wrap trust">
+    <div class="left">
+      <p class="eyebrow rv">안심 장치</p>
+      <h2 class="h-sec rv" style="margin-top:16px">믿어 달라는 말 대신,<br>확인할 수 있는 구조</h2>
+      <p class="lead rv">점수가 아니라 기록으로 보여드려요. PIN으로 완료된 나눔만 쌓여요.</p>
+    </div>
+    <div class="tlist">
+      <div class="titem rv"><p class="k">1인 1계정</p><h3>휴대폰 번호 인증</h3><p>카카오·네이버·구글·애플 어떤 방법으로 가입해도 실제 사람 기준 한 계정만 만들 수 있어요.</p></div>
+      <div class="titem rv"><p class="k">4자리 PIN</p><h3>완료는 번호로 확인</h3><p>받는 분에게만 발급되는 번호로 완료를 확인해 전달 분쟁 자체를 막아요.</p></div>
+      <div class="titem rv"><p class="k">나눔 나무 · 약속 지킴</p><h3>점수 대신 기록</h3><p>나눔이 쌓일수록 나무가 자라고, 약속 지킴률과 이웃이 남긴 태그가 그대로 남아요.</p></div>
+      <div class="titem rv"><p class="k">24시간 · 동 단위</p><h3>빠른 신고 처리, 대략적인 위치</h3><p>신고는 24시간 안에 검토해요. 게시글엔 동네 이름만, 상세 위치는 약속이 확정된 상대에게만 보여요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. MEMBERSHIP -->
+<section id="free" class="sec gray">
+  <div class="wrap center">
+    <p class="eyebrow rv">멤버십</p>
+    <h2 class="h-sec rv" style="margin-top:16px">나누면, 계속 무료</h2>
+    <p class="lead rv" style="margin:24px auto 0;max-width:28em">결제를 유도하지 않고, 나눔을 보상해요. 오늘은 아무것도 결제되지 않아요.</p>
+    <div class="plans" style="text-align:left">
+      <div class="plan rv"><p class="n">STEP 1</p><h3>첫 달 무료 체험</h3><p>결제 정보 없이 모든 기능을 써보세요. 체험 종료 2일 전에 알려드려요.</p></div>
+      <div class="plan main rv"><p class="n">대부분 이렇게 써요</p><h3>월 3회 나눔이면<br>다음 달 무료</h3><p>매달 갱신돼서, 나누는 한 계속 무료예요.</p></div>
+      <div class="plan rv"><p class="n">STEP 3</p><h3>못 채운 달엔<br>온기 충전권</h3><p>30일 충전권으로 이어서 이용해요. 남은 기간에 그대로 더해져요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. REVIEWS -->
+<section id="reviews" class="sec gray" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="h-sec rv">먼저 나눠 본<br>이웃들의 이야기</h2>
+    <div class="reviews">
+      <div class="review rv"><p>폐기물 딱지 샀었는데 이웃님이 아주 잘 쓰겠다고 가져가셨어요. 저는 비용 아껴서 좋고, 이웃님은 필요했다니 좋고요.</p><div class="who"><span class="av">🌿</span><span><b>뚜뚜</b> · 다산1동 · 나눔 3회</span></div></div>
+      <div class="review rv"><p>스타일이 안 맞거나 버리기 아까운 옷들을 나눔하니 금방 다 나눴어요. 집이 정리됐어요.</p><div class="who"><span class="av">🌳</span><span><b>빵순이</b> · 충현동 · 나눔 10회</span></div></div>
+      <div class="review rv"><p>허수 나눔 없이 진짜 나눔이 되게 하는 PIN이 기발해요. 번호 전달하고 바로 완료됐어요.</p><div class="who"><span class="av">🌱</span><span><b>곰치곰치</b> · 다산1동 · 나눔 2회</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FAQ -->
+<section id="faq" class="sec">
+  <div class="wrap">
+    <h2 class="h-sec center rv">자주 묻는 질문</h2>
+    <div class="faq rv">
+      <details><summary>상대가 약속에 안 나타나면 어떻게 하나요?</summary><p>약속 카드에서 약속 시간 후 48시간 이내에 ‘나오지 않았어요’로 신고할 수 있어요. 기록이 누적되면 해당 이웃의 약속 지킴 기록에 반영되고 참여가 제한됩니다. 사정이 생겼을 때는 카드의 취소 버튼으로 3초 만에 취소할 수 있으니, 잠수보다 취소를 부탁드려요.</p></details>
+      <details><summary>어떤 물건은 나눔하면 안 되나요?</summary><p>개봉한 식품·의약품·화장품, 유아용 카시트·헬멧처럼 안전과 직결된 중고품, 주류·담배, 반려동물, 재판매 목적의 대량 물품은 등록할 수 없어요. 등록 화면에서 전체 목록과 이유를 다시 안내해 드리고, 어긋난 게시글은 사유와 함께 알려드립니다.</p></details>
+      <details><summary>제 집 주소가 다른 사람에게 보이나요?</summary><p>아니요. 게시글에는 동네 이름(동 단위)만 표시됩니다. 상세 위치는 약속이 확정된 상대에게만, 약속 카드 안에서 공유돼요. 문앞 전달을 선택해도 마찬가지입니다.</p></details>
+      <details><summary>나눔 나무와 약속 지킴은 어떻게 계산되나요?</summary><p>나눔 나무는 PIN으로 완료한 나눔 횟수에 따라 씨앗(0회)·새싹(1회)·묘목(3회)·나무(10회)·숲(30회)으로 자라요. 약속 지킴은 완료된 나눔과 예약 후 접수된 노쇼 신고를 기준으로 계산되고, 이웃이 남긴 태그도 함께 보여요. 억울한 신고는 검토 후 반영에서 제외하고, 내 기록은 마이 &gt; 나의 나눔 기록에서 확인할 수 있어요.</p></details>
+      <details><summary>이용료는 언제, 얼마가 결제되나요?</summary><p>가입 시점에는 아무것도 결제되지 않아요. 첫 달은 무료 체험이고, 종료 2일 전에 알림을 드립니다. 이후에도 한 달에 3번 나누면 다음 달이 자동 무료라서, 꾸준히 나누는 분들은 계속 무료로 쓰고 계세요. 못 채운 달에만 30일 온기 충전권을 선택해 구매합니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 9. CTA -->
+<section class="sec gray cta">
+  <div class="wrap center">
+    <h2 class="h-sec rv">오늘 집에 잠든 물건 하나로<br>시작해 보세요</h2>
+    <div class="stores rv">
+      <a class="store dark" href="https://apps.apple.com/kr/app/%EC%98%A8%EB%8F%99%EB%84%A4-%EB%82%98%EB%88%94/id6791496536">App Store에서 받기</a>
+      <a class="store light" href="https://play.google.com/store/apps/details?id=com.dancompany.ondongne&amp;pcampaignid=web_share">Google Play에서 받기</a>
+    </div>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="grow">
+      <div class="brand"><img src="https://dancompany.co.kr/develop/ondongne/assets/footer-logo.png" alt="온동네">온동네</div>
+      <p style="margin-top:14px">가격 없는 따뜻한 이웃 나눔</p>
+      <p style="margin-top:20px"><a href="https://dancompany.co.kr/" style="color:var(--ink);font-weight:700">DANCOMPANY</a> — 기획부터 개발·운영까지 직접 만들었습니다</p>
+      <p style="margin-top:6px">© 2026 DANCOMPANY</p>
+    </div>
+    <div class="col"><h4>LANGUAGE</h4><a href="/develop/ondongne/">한국어</a><a href="/develop/ondongne/ondongne_en.html">English</a><a href="/develop/ondongne/ondongne_jp.html">日本語</a></div>
+    <div class="col"><h4>CONTACT</h4><a href="mailto:ondongne_service@gmail.com">ondongne_service@gmail.com</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".rv").forEach(function (el, i) {
+    el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el);
+  });
+
+  /* sticky story: active feature follows scroll */
+  var story = document.querySelector(".story"), feats = [].slice.call(document.querySelectorAll(".feat"));
+  var shots = [].slice.call(document.querySelectorAll(".stack img")), pin = document.querySelector(".pin-card");
+  var cur = -1;
+  function setActive(i) {
+    if (i === cur) return; cur = i;
+    feats.forEach(function (f, k) { f.classList.toggle("on", k === i); });
+    shots.forEach(function (s, k) { s.classList.toggle("on", k === i); });
+    if (pin) pin.classList.toggle("on", i === 2);
+  }
+  function onScroll() {
+    if (window.innerWidth > 960) {
+      var r = story.getBoundingClientRect(), total = story.offsetHeight - window.innerHeight;
+      var p = Math.min(Math.max(-r.top / total, 0), 0.999);
+      setActive(Math.floor(p * feats.length));
+    }
+    /* side rail */
+    var mid = window.innerHeight * 0.4, on = null;
+    rail.forEach(function (a) { var s = document.querySelector(a.getAttribute("href")); if (s && s.getBoundingClientRect().top <= mid) on = a; });
+    rail.forEach(function (a) { a.classList.toggle("on", a === on); });
+  }
+  feats.forEach(function (f, k) {
+    f.addEventListener("click", function () {
+      if (window.innerWidth <= 960) return;
+      var total = story.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: story.offsetTop + total * (k + 0.5) / feats.length - 64, behavior: "smooth" });
+    });
+  });
+  var rail = [].slice.call(document.querySelectorAll(".rail a"));
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  setActive(0); onScroll();
+})();
+</script>
+<script>
+/* 유입 경로를 스토어 링크로 넘겨줍니다 (예: ?utm_source=daangn&utm_campaign=dasan1) */
+(function () {
+  var APPLE_PT = ""; /* TODO: App Store Connect 캠페인 링크의 pt 값 */
+  var q = new URLSearchParams(location.search);
+  var src = q.get("utm_source"), med = q.get("utm_medium") || "landing", camp = q.get("utm_campaign") || "default";
+  if (!src) return;
+  document.querySelectorAll('a[href*="play.google.com"]').forEach(function (a) {
+    var u = new URL(a.href); u.searchParams.delete("pcampaignid");
+    u.searchParams.set("referrer", "utm_source=" + src + "&utm_medium=" + med + "&utm_campaign=" + camp);
+    a.href = u.toString();
+  });
+  if (APPLE_PT) {
+    document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function (a) {
+      var u = new URL(a.href); u.searchParams.set("pt", APPLE_PT);
+      u.searchParams.set("ct", (src + "_" + camp).slice(0, 100)); u.searchParams.set("mt", "8");
+      a.href = u.toString();
+    });
+  }
+})();
+</script>
+</body>
+</html>
