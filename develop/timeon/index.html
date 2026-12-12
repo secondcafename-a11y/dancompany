@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>타임온 — 갤럭시·아이폰 어떤 조합이든, 자녀 스마트폰 시간 관리</title>
+<meta name="description" content="부모 폰과 아이 폰이 갤럭시든 아이폰이든 연결되는 자녀 스마트폰 시간 관리 앱 타임온. 앱마다 하루 시간을 정하고, 아이가 더 달라고 하면 부모가 원하는 만큼만 승인해요.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://dancompany.co.kr/develop/timeon">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="타임온">
+<meta property="og:title" content="타임온 — 갤럭시·아이폰 어떤 조합이든 연결돼요">
+<meta property="og:description" content="앱마다 하루 시간을 정하고, 아이가 더 달라고 하면 부모가 원하는 만큼만 승인해요.">
+<meta property="og:url" content="https://dancompany.co.kr/develop/timeon">
+<meta property="og:image" content="https://dancompany.co.kr/develop/timeon/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/develop/timeon/assets/logo.png">
+<!-- TODO: 당근 비즈니스 전환 추적 스크립트 -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ink: #1d2c43;
+    --ink-2: #4f5f75;
+    --ink-3: #8795a8;
+    --ink-4: #cfd8e3;
+    --line: #e2eaf3;
+    --bg: #ffffff;
+    --bg-2: #f5f8fc;
+    --bg-3: #eef3f9;
+    --accent: #326fe0;
+    --accent-dark: #245dc4;
+    --accent-soft: #eaf2ff;
+    --radius-xl: 32px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+    color: var(--ink); background: var(--bg);
+    -webkit-font-smoothing: antialiased; word-break: keep-all; letter-spacing: -0.01em;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── header ── */
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.86); backdrop-filter: saturate(180%) blur(14px); }
+  .hdr .wrap { height: 64px; display: flex; align-items: center; gap: 32px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: -0.03em; white-space: nowrap; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .nav { display: flex; gap: 28px; margin: 0 auto; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  .nav a:hover { color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .pill:hover { background: var(--accent-dark); }
+
+  /* ── side rail (desktop) ── */
+  .rail { position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 10px; }
+  .rail a { display: flex; align-items: center; gap: 12px; height: 8px; }
+  .rail i { display: block; width: 18px; height: 2px; background: var(--ink-4); transition: width .3s, background .3s; }
+  .rail span { font-size: 13px; font-weight: 600; color: var(--ink); opacity: 0; transform: translateX(-4px); transition: .3s; white-space: nowrap; }
+  .rail a.on i { width: 40px; background: var(--ink); }
+  .rail a.on span, .rail a:hover span { opacity: 1; transform: none; }
+
+  /* ── type ── */
+  .eyebrow { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .h-hero { font-size: clamp(42px, 6.4vw, 78px); line-height: 1.16; font-weight: 800; letter-spacing: -0.045em; }
+  .h-sec { font-size: clamp(34px, 5vw, 56px); line-height: 1.22; font-weight: 800; letter-spacing: -0.04em; }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.65; color: var(--ink-2); }
+  .center { text-align: center; }
+  section { scroll-margin-top: 64px; }
+  .sec { padding: clamp(100px, 14vw, 180px) 0; }
+  .gray { background: var(--bg-2); }
+
+  /* ── store buttons ── */
+  .stores { display: flex; flex-wrap: wrap; gap: 10px; }
+  .store { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px; border-radius: 16px; font-size: 16px; font-weight: 700; transition: transform .15s, background .2s; background: var(--bg-3); color: var(--ink); }
+  .store:hover { background: var(--line); }
+  .store svg { width: 20px; height: 20px; }
+  .store.main { background: var(--ink); color: #fff; }
+  .store.main:hover { background: #2c3e5a; }
+  .store:active { transform: scale(.97); }
+  .note { margin-top: 16px; font-size: 14px; color: var(--ink-3); }
+
+  /* ── phone ── */
+  .phone { position: relative; width: 280px; aspect-ratio: 393 / 852; padding: 9px; border-radius: 46px; background: #1d2c43;
+    box-shadow: 0 40px 80px -24px rgba(29,44,67,.35), 0 8px 24px rgba(29,44,67,.1); }
+  .screen { position: relative; height: 100%; border-radius: 38px; overflow: hidden; background: #fff; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone .cam { position: absolute; z-index: 2; top: 18px; left: 50%; transform: translateX(-50%); background: #0b0d10; border-radius: 99px; }
+  .phone.ios .cam { width: 30%; height: 22px; }
+  .phone.and { border-radius: 36px; }
+  .phone.and .screen { border-radius: 28px; }
+  .phone.and .cam { width: 12px; height: 12px; top: 20px; }
+
+  /* ── hero ── */
+  .hero { position: relative; overflow: hidden; }
+  .hero .wrap { min-height: calc(100vh - 64px); display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 40px; padding-top: 40px; padding-bottom: 60px; }
+  .hero .lead { margin-top: 28px; max-width: 26em; }
+  .hero .stores { margin-top: 40px; }
+  .arrow { color: var(--accent); }
+  .duo { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 28px; }
+  .duo::before { content: ""; position: absolute; width: 130%; height: 80%; bottom: -10%; left: -15%;
+    background: radial-gradient(closest-side, rgba(50,111,224,.14), transparent 70%); filter: blur(10px); }
+  .duo figure { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .duo figure:first-child { animation: float 7s ease-in-out infinite; }
+  .duo figure:last-child { margin-bottom: 48px; animation: float 7s ease-in-out infinite reverse; }
+  .duo .phone { width: 230px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 15px; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(29,44,67,.2); }
+  .tag b { color: var(--accent); }
+  @keyframes float { 50% { translate: 0 -12px; } }
+
+  /* ── combos ── */
+  .combos { margin-top: 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .combo { background: #fff; border-radius: var(--radius-xl); padding: 28px 24px; text-align: left; }
+  .combo .pair { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .combo .pair span { background: var(--bg-3); border-radius: 999px; padding: 7px 12px; }
+  .combo .pair i { font-style: normal; color: var(--accent); }
+  .combo b { display: block; margin-top: 36px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .combo b::before { content: "✓ "; color: var(--accent); }
+  .combo p { margin-top: 6px; font-size: 15px; color: var(--ink-3); }
+
+  /* ── story (sticky feature list) ── */
+  .story { position: relative; height: 400vh; }
+  .story-in { position: sticky; top: 64px; height: calc(100vh - 64px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; }
+  .story h2 { margin-bottom: 48px; }
+  .feat { border-top: 1px solid var(--line); padding: 26px 0; cursor: pointer; }
+  .feat:last-child { border-bottom: 1px solid var(--line); }
+  .feat h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.03em; color: var(--ink-4); transition: color .35s; }
+  .feat p { max-height: 0; overflow: hidden; opacity: 0; margin-top: 0; font-size: 17px; line-height: 1.65; color: var(--ink-2); transition: max-height .45s ease, opacity .35s, margin-top .35s; }
+  .feat.on h3 { color: var(--ink); }
+  .feat.on p { max-height: 140px; opacity: 1; margin-top: 12px; }
+  .story-art { display: flex; justify-content: center; }
+  .stack .screen img { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease, transform .6s ease; transform: scale(1.03); }
+  .stack .screen img.on { opacity: 1; transform: none; }
+  .m-shot { display: none; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 40px -16px rgba(29,44,67,.3); }
+
+  /* ── steps ── */
+  .steps { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .step { background: #fff; border-radius: var(--radius-xl); padding: 14px 14px 28px; }
+  .step .vis { border-radius: 24px; aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 18px; background: var(--accent-soft); }
+  .step:nth-child(2) .vis { background: #eefaf3; }
+  .step:nth-child(3) .vis { background: #fff4ea; }
+  .step:nth-child(4) .vis { background: #f4efff; }
+  .mini { width: 100%; background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 10px 24px -10px rgba(29,44,67,.18); font-size: 13px; }
+  .mini .t { font-weight: 700; font-size: 14px; }
+  .mini .s { color: var(--ink-3); margin-top: 4px; }
+  .mini .btn { margin-top: 12px; background: var(--accent); color: #fff; border-radius: 10px; padding: 9px; text-align: center; font-weight: 700; }
+  .mini .code { display: flex; gap: 4px; margin-top: 10px; }
+  .mini .code i { flex: 1; font-style: normal; background: var(--bg-3); border-radius: 8px; padding: 8px 0; text-align: center; font-weight: 800; font-size: 16px; }
+  .step .cap { padding: 22px 10px 0; }
+  .step .cap span { font-size: 15px; color: var(--ink-3); }
+  .step .cap b { display: block; margin-top: 6px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+
+  /* ── trust ── */
+  .trust { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: start; }
+  .trust .left { position: sticky; top: 120px; }
+  .trust .left .lead { margin-top: 24px; }
+  .tlist { display: flex; flex-direction: column; gap: 44px; }
+  .titem .k { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .titem h3 { margin-top: 10px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.03em; }
+  .titem p { margin-top: 8px; font-size: 17px; line-height: 1.65; color: var(--ink-3); }
+
+  /* ── plans ── */
+  .plans { margin-top: 64px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 900px; margin-left: auto; margin-right: auto; text-align: left; }
+  .plan { border-radius: var(--radius-xl); background: #fff; padding: 36px 32px; }
+  .plan.main { background: var(--ink); color: #fff; }
+  .plan .n { font-size: 15px; font-weight: 700; color: var(--ink-3); }
+  .plan.main .n { color: #9fc0ff; }
+  .plan h3 { margin-top: 28px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+  .plan ul { list-style: none; margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .plan li { font-size: 16px; line-height: 1.5; color: var(--ink-2); padding-left: 22px; position: relative; }
+  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+  .plan.main li { color: #cdd6e2; }
+  .plan.main li::before { color: #9fc0ff; }
+
+  /* ── faq ── */
+  .faq { max-width: 820px; margin: 56px auto 0; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 26px 4px; font-size: 19px; font-weight: 700; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); transition: transform .25s; flex: none; margin-top: -4px; }
+  .faq details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .faq details p { padding: 0 4px 28px; font-size: 16px; line-height: 1.75; color: var(--ink-2); }
+
+  /* ── cta & footer ── */
+  .cta .stores { justify-content: center; margin-top: 44px; }
+  .ftr { background: var(--bg-3); padding: 56px 0 64px; font-size: 14px; color: var(--ink-3); }
+  .ftr .wrap { display: flex; flex-wrap: wrap; gap: 32px 64px; }
+  .ftr .brand { color: var(--ink); }
+  .ftr .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  .ftr h4 { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+  .ftr a:hover { color: var(--ink); }
+  .ftr .col { display: flex; flex-direction: column; gap: 8px; }
+  .ftr .grow { flex: 1; min-width: 220px; }
+
+  /* ── floating install button (mobile) ── */
+  .fab { display: none; }
+
+  /* ── reveal ── */
+  .rv { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1; transform: none; transition: none; }
+    .duo figure { animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+
+  #download { scroll-margin-top: 120px; }
+
+  /* ── responsive ── */
+  @media (max-width: 1240px) { .rail { display: none; } }
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .hdr .pill { margin-left: auto; }
+    .hero .wrap { grid-template-columns: 1fr; min-height: auto; padding-top: 48px; gap: 56px; }
+    .duo { gap: 16px; }
+    .duo .phone { width: 42vw; max-width: 200px; padding: 7px; border-radius: 34px; }
+    .duo .phone .screen { border-radius: 28px; }
+    .duo .phone.and { border-radius: 26px; }
+    .duo .phone.and .screen { border-radius: 20px; }
+    .duo .phone .cam { top: 13px; }
+    .duo .phone.ios .cam { height: 16px; }
+    .duo .phone.and .cam { width: 9px; height: 9px; top: 14px; }
+    .duo figure:last-child { margin-bottom: 32px; }
+    .tag { font-size: 13px; height: 32px; padding: 0 12px; }
+    .combos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .combo { padding: 20px 16px; border-radius: 24px; }
+    .combo .pair { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; }
+    .combo b { margin-top: 20px; font-size: 18px; }
+    .story { height: auto; }
+    .story-in { position: static; height: auto; grid-template-columns: 1fr; }
+    .story-art { display: none; }
+    .feat h3 { color: var(--ink); }
+    .feat p { max-height: none; opacity: 1; margin-top: 12px; }
+    .feat .m-shot { display: block; margin-top: 20px; width: 220px; }
+    .steps { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -24px; margin-right: -24px; padding: 0 24px 8px; }
+    .step { flex: 0 0 78%; scroll-snap-align: start; }
+    .trust { grid-template-columns: 1fr; gap: 48px; }
+    .trust .left { position: static; }
+    .plans { grid-template-columns: 1fr; }
+    .fab { display: flex; position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; height: 56px; border-radius: 16px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 800; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 28px -8px rgba(50,111,224,.6); }
+    body { padding-bottom: 88px; }
+    #download { scroll-margin-top: 50vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 모바일 하단 설치 버튼: 아래 스크립트가 기기에 맞는 스토어로 바꿔 줍니다 -->
+<a class="fab" data-store="auto" href="/develop/timeon/app">무료로 시작하기</a>
+
+<header class="hdr">
+  <div class="wrap">
+    <a href="#top" class="brand"><img src="/develop/timeon/assets/logo.png" alt="">타임온</a>
+    <nav class="nav">
+      <a href="#combo">기종 조합</a>
+      <a href="#features">기능</a>
+      <a href="#how">연결 방법</a>
+      <a href="#trust">안심 장치</a>
+      <a href="#plan">요금</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#download" class="pill">앱 다운로드</a>
+  </div>
+</header>
+
+<nav class="rail" aria-label="섹션 이동">
+  <a href="#top"><i></i><span>처음</span></a>
+  <a href="#combo"><i></i><span>기종 조합</span></a>
+  <a href="#features"><i></i><span>기능</span></a>
+  <a href="#how"><i></i><span>연결 방법</span></a>
+  <a href="#trust"><i></i><span>안심 장치</span></a>
+  <a href="#plan"><i></i><span>요금</span></a>
+  <a href="#faq"><i></i><span>FAQ</span></a>
+</nav>
+
+<!-- 1. HERO -->
+<section id="top" class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv">자녀 스마트폰 시간 관리 앱</p>
+      <h1 class="h-hero rv" style="margin-top:20px">갤럭시 <span class="arrow">↔</span> 아이폰<br>어떤 조합이든<br>연결돼요</h1>
+      <p class="lead rv">엄마는 갤럭시, 아이는 아이폰이어도 괜찮아요. 앱마다 하루 시간을 정하고, 아이가 더 달라고 하면 부모님이 원하는 만큼만 승인해요.</p>
+      <div id="download" class="stores rv">
+        <a class="store main" data-store="ios" href="https://apps.apple.com/kr/app/id6795324078">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+          App Store
+        </a>
+        <a class="store" data-store="android" href="https://play.google.com/store/apps/details?id=com.dancompany.timeon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34a853" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#fbbc04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1.1.6 1.1 1.8 0 2.4z"/><path fill="#ea4335" d="M13.4 12 3.6 21.7c.3.2.8.2 1.3-.1l11.9-6.2z"/><path fill="#4285f4" d="M13.4 12 16.8 8.6 4.9 2.4c-.5-.3-1-.3-1.3-.1z"/></svg>
+          Google Play
+        </a>
+      </div>
+      <p class="note rv">부모님 폰과 아이 폰에 같은 앱을 설치해요 · 무료로 시작</p>
+    </div>
+    <div class="duo rv" aria-label="부모 폰은 아이폰, 자녀 폰은 갤럭시로 연결된 화면">
+      <figure>
+        <span class="tag">부모 폰 · <b>아이폰</b></span>
+        <div class="phone ios"><span class="cam"></span><div class="screen"><img src="/develop/timeon/assets/parent-home.jpg" alt="부모 홈 — 아이의 오늘 사용 시간과 추가 시간 요청"></div></div>
+      </figure>
+      <figure>
+        <span class="tag">자녀 폰 · <b>갤럭시</b></span>
+        <div class="phone and"><span class="cam"></span><div class="screen"><img src="/develop/timeon/assets/child-home.jpg" alt="아이 홈 — 오늘 남은 시간과 시간 더 부탁하기 버튼"></div></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 2. COMBOS -->
+<section id="combo" class="sec gray">
+  <div class="wrap center">
+    <p class="eyebrow rv">기종 조합</p>
+    <h2 class="h-sec rv" style="margin-top:16px">가족 폰이 제각각이어도<br>한 앱으로 관리해요</h2>
+    <p class="lead rv" style="margin:24px auto 0;max-width:30em">같은 기종끼리만 되는 관리 앱 때문에 포기하셨다면, 타임온은 네 가지 조합 모두 똑같이 연결돼요.</p>
+    <div class="combos">
+      <div class="combo rv"><div class="pair"><span>부모 아이폰</span><i>↔</i><span>자녀 갤럭시</span></div><b>연결돼요</b><p>부모 폰에서 규칙을 정하고 요청을 승인해요</p></div>
+      <div class="combo rv"><div class="pair"><span>부모 갤럭시</span><i>↔</i><span>자녀 아이폰</span></div><b>연결돼요</b><p>아이폰은 스크린 타임 기능으로 잠가요</p></div>
+      <div class="combo rv"><div class="pair"><span>부모 아이폰</span><i>↔</i><span>자녀 아이폰</span></div><b>연결돼요</b><p>스크린 타임 암호로 아이가 끌 수 없게</p></div>
+      <div class="combo rv"><div class="pair"><span>부모 갤럭시</span><i>↔</i><span>자녀 갤럭시</span></div><b>연결돼요</b><p>안드로이드 폰이라면 갤럭시가 아니어도 돼요</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. STORY (sticky) -->
+<section id="features" class="story">
+  <div class="wrap story-in">
+    <div>
+      <h2 class="h-sec">"5분만 더!"<br>실랑이 대신 약속으로</h2>
+      <div class="feats">
+        <div class="feat on" data-i="0">
+          <h3>앱마다 하루 시간을 정해요</h3>
+          <p>앱 하나, 직접 묶은 앱, 카테고리, 모든 앱 단위로 하루 시간과 요일을 정해요. 게임은 합쳐서 1시간, 유튜브는 따로 1시간처럼요.</p>
+          <div class="m-shot"><img src="/develop/timeon/assets/parent-rules.jpg" alt=""></div>
+        </div>
+        <div class="feat" data-i="1">
+          <h3>다 쓰면 잠기고, 아이는 부탁해요</h3>
+          <p>시간이 끝나면 앱이 잠겨요. 더 필요하면 아이가 5분·10분·20분을 골라 부모님께 바로 부탁해요.</p>
+          <div class="m-shot"><img src="/develop/timeon/assets/child-request.jpg" alt=""></div>
+        </div>
+        <div class="feat" data-i="2">
+          <h3>얼마나 더 줄지는 부모님이</h3>
+          <p>요청이 오면 알림을 눌러 그대로 승인하거나, 원하는 시간으로 바꿔 승인하거나, 거절해요. 승인한 시간이 끝나면 다시 잠겨요.</p>
+          <div class="m-shot"><img src="/develop/timeon/assets/parent-requests.jpg" alt=""></div>
+        </div>
+        <div class="feat" data-i="3">
+          <h3>오늘 하루를 한 화면에</h3>
+          <p>앱별로 얼마나 썼는지, 약속이 지켜지고 있는지 부모님 폰 홈에서 바로 확인해요. 아이도 남은 시간을 한눈에 봐요.</p>
+          <div class="m-shot"><img src="/develop/timeon/assets/parent-home.jpg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-art">
+      <div class="stack">
+        <div class="phone ios"><span class="cam"></span><div class="screen">
+          <img class="on" data-i="0" src="/develop/timeon/assets/parent-rules.jpg" alt="규칙 — 앱·묶음별 하루 시간">
+          <img data-i="1" src="/develop/timeon/assets/child-request.jpg" alt="아이 — 시간을 더 부탁하기">
+          <img data-i="2" src="/develop/timeon/assets/parent-requests.jpg" alt="부모 — 기다리는 요청">
+          <img data-i="3" src="/develop/timeon/assets/parent-home.jpg" alt="부모 홈 — 오늘의 약속">
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. HOW -->
+<section id="how" class="sec gray">
+  <div class="wrap">
+    <h2 class="h-sec rv">코드 6자리면<br>연결 끝</h2>
+    <div class="steps">
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">부모로 시작하기</div><div class="s">이메일 · Google · Apple로 가입</div><div class="btn">부모</div></div></div>
+        <div class="cap"><span>1단계</span><b>부모님 폰에 설치</b></div>
+      </div>
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">자녀 추가 · 폰 연결</div><div class="s">10분 동안 유효해요</div><div class="code"><i>4</i><i>8</i><i>1</i><i>2</i><i>7</i><i>5</i></div></div></div>
+        <div class="cap"><span>2단계</span><b>연결 코드 받기</b></div>
+      </div>
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">자녀로 시작하기</div><div class="s">코드 입력 또는 QR 찍기</div><div class="btn">연결하기</div></div></div>
+        <div class="cap"><span>3단계</span><b>아이 폰에서 입력</b></div>
+      </div>
+      <div class="step rv">
+        <div class="vis"><div class="mini"><div class="t">YouTube · 하루 1시간</div><div class="s">월 화 수 목 금</div><div class="btn">약속 저장</div></div></div>
+        <div class="cap"><span>4단계</span><b>약속 정하기</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TRUST -->
+<section id="trust" class="sec">
+  <div class="wrap trust">
+    <div class="left">
+      <p class="eyebrow rv">안심 장치</p>
+      <h2 class="h-sec rv" style="margin-top:16px">몰래 풀면<br>바로 알려드려요</h2>
+      <p class="lead rv">잠금은 지키고, 아이의 사생활은 들여다보지 않아요.</p>
+    </div>
+    <div class="tlist">
+      <div class="titem rv"><p class="k">우회 감지</p><h3>시계 조작·권한 해제 알림</h3><p>아이 폰에서 시계를 바꾸거나 권한을 끄면 부모님 폰에 알림이 가요. 아이폰은 스크린 타임 암호를 걸어 두면 아이가 끌 수 없어요.</p></div>
+      <div class="titem rv"><p class="k">비상 탈출권 · 프리미엄</p><h3>급할 땐 15분, 대신 알림</h3><p>정말 급할 때 아이가 잠긴 앱을 15분 동안 열 수 있어요. 일주일에 2번까지, 쓸 때마다 부모님께 알려요.</p></div>
+      <div class="titem rv"><p class="k">사생활 보호</p><h3>화면·메시지·사진은 보지 않아요</h3><p>화면 내용, 메시지, 사진, 입력한 글자, 위치는 수집하지 않아요. 아이폰의 앱 사용 내역은 Apple 스크린 타임 안에서만 처리돼요.</p></div>
+      <div class="titem rv"><p class="k">언제든 삭제</p><h3>연결 해제·탈퇴하면 바로 삭제</h3><p>자녀 기기 연결을 해제하거나 탈퇴하면 관련 기록이 지체 없이 삭제돼요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PLAN -->
+<section id="plan" class="sec gray">
+  <div class="wrap center">
+    <p class="eyebrow rv">요금</p>
+    <h2 class="h-sec rv" style="margin-top:16px">무료로 시작하세요</h2>
+    <p class="lead rv" style="margin:24px auto 0;max-width:28em">자녀 한 명이라면 무료로 충분해요. 더 필요할 때만 프리미엄으로 바꾸세요.</p>
+    <div class="plans">
+      <div class="plan rv">
+        <p class="n">무료</p>
+        <h3>필요한 건 다 있어요</h3>
+        <ul>
+          <li>자녀 폰 1대 연결</li>
+          <li>앱·묶음·카테고리별 하루 시간과 요일</li>
+          <li>시간 요청 승인 하루 3회</li>
+          <li>시계 조작·권한 해제 알림</li>
+        </ul>
+      </div>
+      <div class="plan main rv">
+        <p class="n">프리미엄 · 월간 / 연간 구독</p>
+        <h3>형제·자매가 있다면</h3>
+        <ul>
+          <li>자녀 폰 최대 5대</li>
+          <li>시간 요청 승인 무제한</li>
+          <li>비상 탈출권 주 2회 (15분)</li>
+          <li>주간 리포트</li>
+          <li>하드코어 잠금 (안드로이드 자녀 폰)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note rv">구독은 App Store 또는 Google Play에서 결제하고 언제든 해지할 수 있어요.</p>
+  </div>
+</section>
+
+<!-- 7. FAQ -->
+<section id="faq" class="sec">
+  <div class="wrap">
+    <h2 class="h-sec center rv">자주 묻는 질문</h2>
+    <div class="faq rv">
+      <details><summary>부모 폰과 아이 폰 기종이 달라도 되나요?</summary><p>네. 부모 아이폰 + 자녀 갤럭시, 부모 갤럭시 + 자녀 아이폰처럼 어떤 조합이든 연결돼요. 두 폰 모두 타임온 앱을 설치하고, 부모 폰에서 받은 6자리 코드를 아이 폰에 입력하면 끝이에요.</p></details>
+      <details><summary>아이 폰에서는 무엇을 설정해야 하나요?</summary><p>아이폰은 스크린 타임 접근을 허용하고, 부모님만 아는 스크린 타임 암호를 설정한 뒤 관리할 앱을 골라요("모든 앱 및 카테고리"를 권장해요). 안드로이드 폰은 접근성 권한과 "다른 앱 위에 표시" 권한을 켜 주세요. 앱이 순서대로 안내해요.</p></details>
+      <details><summary>시간은 언제 다시 채워지나요?</summary><p>매일 밤 12시에 새로 채워져요. 앱에 따로 정한 규칙은 카테고리나 모든 앱 규칙보다 먼저 적용돼요.</p></details>
+      <details><summary>아이가 폰을 바꾸면 처음부터 다시 해야 하나요?</summary><p>아니요. 설정에서 "○○의 폰 다시 연결"을 고르고 새 폰에서 코드를 입력하면 규칙과 기록이 그대로 이어져요.</p></details>
+      <details><summary>구독은 어떻게 해지하나요?</summary><p>아이폰은 설정 → Apple 계정 → 구독, 안드로이드 폰은 Play 스토어 → 결제 및 정기 결제에서 해지할 수 있어요. 현재 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 갱신돼요.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 8. CTA -->
+<section class="sec gray cta">
+  <div class="wrap center">
+    <h2 class="h-sec rv">오늘 저녁부터는<br>약속으로 정해요</h2>
+    <div class="stores rv">
+      <a class="store main" data-store="ios" href="https://apps.apple.com/kr/app/id6795324078">App Store에서 받기</a>
+      <a class="store" data-store="android" href="https://play.google.com/store/apps/details?id=com.dancompany.timeon">Google Play에서 받기</a>
+    </div>
+    <p class="note rv">아이폰 · 갤럭시 등 안드로이드 폰 모두 지원</p>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="grow">
+      <div class="brand"><img src="/develop/timeon/assets/logo.png" alt="타임온">타임온</div>
+      <p style="margin-top:14px">기종이 달라도 연결되는 자녀 스마트폰 시간 관리</p>
+      <p style="margin-top:20px"><a href="https://dancompany.co.kr/" style="color:var(--ink);font-weight:700">DANCOMPANY</a> — 기획부터 개발·운영까지 직접 만들었습니다</p>
+      <p style="margin-top:6px">© 2026 DANCOMPANY</p>
+    </div>
+    <div class="col"><h4>POLICY</h4>
+      <a href="https://timeonapp.blogspot.com/2026/07/privacy-policy-for-timeon.html" target="_blank" rel="noopener">개인정보 처리방침</a>
+      <a href="https://timeonapp.blogspot.com/2026/07/timeon-terms-of-service.html" target="_blank" rel="noopener">이용약관</a>
+      <a href="https://timeonapp.blogspot.com/2026/07/timeon.html" target="_blank" rel="noopener">고객지원</a>
+    </div>
+    <div class="col"><h4>CONTACT</h4><a href="mailto:contact@connectednine.com">contact@connectednine.com</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".rv").forEach(function (el, i) {
+    el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el);
+  });
+
+  /* sticky story: active feature follows scroll */
+  var story = document.querySelector(".story"), feats = [].slice.call(document.querySelectorAll(".feat"));
+  var shots = [].slice.call(document.querySelectorAll(".stack img"));
+  var rail = [].slice.call(document.querySelectorAll(".rail a"));
+  var cur = -1;
+  function setActive(i) {
+    if (i === cur) return; cur = i;
+    feats.forEach(function (f, k) { f.classList.toggle("on", k === i); });
+    shots.forEach(function (s, k) { s.classList.toggle("on", k === i); });
+  }
+  function onScroll() {
+    if (window.innerWidth > 960) {
+      var r = story.getBoundingClientRect(), total = story.offsetHeight - window.innerHeight;
+      var p = Math.min(Math.max(-r.top / total, 0), 0.999);
+      setActive(Math.floor(p * feats.length));
+    }
+    var mid = window.innerHeight * 0.4, on = null;
+    rail.forEach(function (a) { var s = document.querySelector(a.getAttribute("href")); if (s && s.getBoundingClientRect().top <= mid) on = a; });
+    rail.forEach(function (a) { a.classList.toggle("on", a === on); });
+  }
+  feats.forEach(function (f, k) {
+    f.addEventListener("click", function () {
+      if (window.innerWidth <= 960) return;
+      var total = story.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: story.offsetTop + total * (k + 0.5) / feats.length - 64, behavior: "smooth" });
+    });
+  });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  setActive(0); onScroll();
+})();
+</script>
+<script>
+/* 기기에 맞는 스토어로 연결 + 유입 경로 전달 (예: ?utm_source=daangn&utm_campaign=timeon_nationwide) */
+(function () {
+  var IOS = "https://apps.apple.com/kr/app/id6795324078";
+  var ANDROID = "https://play.google.com/store/apps/details?id=com.dancompany.timeon";
+  var ua = navigator.userAgent || "";
+  var isAndroid = /android/i.test(ua);
+  // iPadOS 13+ 는 Mac으로 표시되므로 터치 지원 여부로 구분
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+
+  var q = new URLSearchParams(location.search);
+  var src = q.get("utm_source"), med = q.get("utm_medium") || "landing", camp = q.get("utm_campaign") || "default";
+  var android = ANDROID;
+  if (src) {
+    var u = new URL(ANDROID);
+    u.searchParams.set("referrer", "utm_source=" + src + "&utm_medium=" + med + "&utm_campaign=" + camp);
+    android = u.toString();
+  }
+  document.querySelectorAll('[data-store="android"]').forEach(function (a) { a.href = android; });
+
+  /* 내 기기의 스토어 버튼을 앞에, 진하게 */
+  if (isAndroid) {
+    document.querySelectorAll(".stores").forEach(function (box) {
+      var g = box.querySelector('[data-store="android"]'), i = box.querySelector('[data-store="ios"]');
+      if (g && i) { box.insertBefore(g, i); g.classList.add("main"); i.classList.remove("main"); }
+    });
+  }
+
+  /* 하단 버튼: 모바일이면 바로 해당 스토어로, 그 외엔 다운로드 영역으로 */
+  var fab = document.querySelector('.fab[data-store="auto"]');
+  if (fab) fab.href = isAndroid ? android : isIOS ? IOS : "#download";
+})();
+</script>
+</body>
+</html>

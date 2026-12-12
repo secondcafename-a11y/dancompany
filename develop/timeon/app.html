@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타임온 다운로드</title>
+<meta name="description" content="갤럭시·아이폰 어떤 조합이든 연결되는 자녀 스마트폰 시간 관리 앱, 타임온을 다운로드하세요.">
+<meta property="og:title" content="타임온 — 갤럭시·아이폰 어떤 조합이든 연결돼요">
+<meta property="og:description" content="자녀 스마트폰 시간 관리 앱. 지금 무료로 시작하세요.">
+<meta property="og:image" content="https://dancompany.co.kr/develop/timeon/assets/og.jpg">
+<link rel="icon" href="/develop/timeon/assets/logo.png">
+<script>
+  /* 원링크: 아이폰·아이패드 → App Store, 안드로이드 → Google Play, 그 외(PC) → 랜딩 */
+  (function () {
+    var IOS = "https://apps.apple.com/kr/app/id6795324078";
+    var ANDROID = "https://play.google.com/store/apps/details?id=com.dancompany.timeon";
+    var ua = navigator.userAgent || "";
+    var isAndroid = /android/i.test(ua);
+    // iPadOS 13+ 는 Mac으로 표시되므로 터치 지원 여부로 구분
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    var q = new URLSearchParams(location.search), src = q.get("utm_source");
+    if (isAndroid) {
+      var u = new URL(ANDROID);
+      if (src) u.searchParams.set("referrer", "utm_source=" + src + "&utm_medium=" + (q.get("utm_medium") || "onelink") + "&utm_campaign=" + (q.get("utm_campaign") || "default"));
+      location.replace(u.toString());
+    } else if (isIOS) {
+      location.replace(IOS);
+    } else {
+      location.replace("/develop/timeon" + location.search + "#download");
+    }
+  })();
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+       background:#f5f8fc;color:#1d2c43;text-align:center}
+  .box{padding:32px 24px;max-width:360px}
+  img{width:64px;height:64px;border-radius:16px;margin:0 auto 16px;display:block}
+  h1{font-size:22px;margin:0 0 8px}
+  p{color:#4f5f75;font-size:14px;margin:0 0 24px}
+  a.btn{display:block;margin:10px 0;padding:14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px}
+  .ios{background:#1d2c43;color:#fff}
+  .aos{background:#326fe0;color:#fff}
+</style>
+</head>
+<body>
+  <div class="box">
+    <img src="/develop/timeon/assets/logo.png" alt="">
+    <h1>타임온</h1>
+    <p>스토어로 이동 중이에요. 자동으로 열리지 않으면 아래 버튼을 눌러 주세요.</p>
+    <a class="btn ios" href="https://apps.apple.com/kr/app/id6795324078">App Store에서 받기</a>
+    <a class="btn aos" href="https://play.google.com/store/apps/details?id=com.dancompany.timeon">Google Play에서 받기</a>
+  </div>
+</body>
+</html>
