@@ -184,14 +184,18 @@
 
   /* ── cta & footer ── */
   .cta .stores { justify-content: center; margin-top: 44px; }
-  .ftr { background: var(--bg-3); padding: 56px 0 64px; font-size: 14px; color: var(--ink-3); }
-  .ftr .wrap { display: flex; flex-wrap: wrap; gap: 32px 64px; }
-  .ftr .brand { color: var(--ink); }
-  .ftr .brand img { width: 40px; height: 40px; border-radius: 10px; }
-  .ftr h4 { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
-  .ftr a:hover { color: var(--ink); }
-  .ftr .col { display: flex; flex-direction: column; gap: 8px; }
-  .ftr .grow { flex: 1; min-width: 220px; }
+  .ftr { background: var(--bg-3); padding: 48px 0 56px; font-size: 15px; color: var(--ink-3); }
+  .ftr .links { display: flex; flex-wrap: wrap; gap: 12px 40px; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .ftr .links a:hover { color: var(--accent); }
+  .ftr .biz { margin-top: 36px; display: grid; grid-template-columns: 1fr auto; gap: 14px 96px; }
+  .ftr .biz div { display: flex; flex-direction: column; gap: 14px; }
+  .ftr .biz p { display: flex; gap: 12px; }
+  .ftr .biz span { color: var(--ink-3); flex: none; }
+  .ftr .biz b { color: var(--ink-2); font-weight: 500; }
+  .ftr .biz a:hover { color: var(--ink); }
+  .ftr .fine { margin-top: 36px; font-size: 14px; line-height: 1.6; }
+  .ftr .fine + .fine { margin-top: 8px; }
+  @media (max-width: 720px) { .ftr .links { gap: 10px 24px; font-size: 15px; } .ftr .biz { grid-template-columns: 1fr; } }
 
   /* ── floating install button (mobile) ── */
   .fab { display: none; }
@@ -465,18 +469,27 @@
 
 <footer class="ftr">
   <div class="wrap">
-    <div class="grow">
-      <div class="brand"><img src="/develop/timeon/assets/logo.png" alt="타임온">타임온</div>
-      <p style="margin-top:14px">기종이 달라도 연결되는 자녀 스마트폰 시간 관리</p>
-      <p style="margin-top:20px"><a href="https://dancompany.co.kr/" style="color:var(--ink);font-weight:700">DANCOMPANY</a> — 기획부터 개발·운영까지 직접 만들었습니다</p>
-      <p style="margin-top:6px">© 2026 DANCOMPANY</p>
-    </div>
-    <div class="col"><h4>POLICY</h4>
-      <a href="https://timeonapp.blogspot.com/2026/07/privacy-policy-for-timeon.html" target="_blank" rel="noopener">개인정보 처리방침</a>
+    <nav class="links" aria-label="정책 및 안내">
       <a href="https://timeonapp.blogspot.com/2026/07/timeon-terms-of-service.html" target="_blank" rel="noopener">이용약관</a>
+      <a href="https://timeonapp.blogspot.com/2026/07/privacy-policy-for-timeon.html" target="_blank" rel="noopener">개인정보처리방침</a>
+      <a href="#plan">요금 안내</a>
       <a href="https://timeonapp.blogspot.com/2026/07/timeon.html" target="_blank" rel="noopener">고객지원</a>
+      <a href="https://timeonapp.blogspot.com/2026/10/blog-post.html" target="_blank" rel="noopener">계정 삭제 안내</a>
+    </nav>
+    <div class="biz">
+      <div>
+        <p><span>상호</span><b>단컴퍼니</b></p>
+        <p><span>사업자등록번호</span><b>691-24-02116</b></p>
+        <p><span>주소</span><b>경기도 남양주시 다산중앙로82번길 15</b></p>
+        <p><span>이메일</span><b><a href="mailto:contact@dancompany.co.kr">contact@dancompany.co.kr</a></b></p>
+      </div>
+      <div>
+        <p><span>대표자</span><b>Daniel Byun</b></p>
+        <p><span>통신판매업 신고번호</span><b>제2026-다산-0786호</b></p>
+      </div>
     </div>
-    <div class="col"><h4>CONTACT</h4><a href="mailto:contact@connectednine.com">contact@connectednine.com</a></div>
+    <p class="fine">단컴퍼니는 타임온 서비스를 직접 제공합니다. 유료 구독 결제는 App Store 또는 Google Play를 통해 이루어집니다.</p>
+    <p class="fine">© 2026 단컴퍼니. All rights reserved.</p>
   </div>
 </footer>
 
